@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "itemsize",
+  "version": "${version}",
+  "name": "Item Size",
+  "description": "Change the size of every item you hold, pick items from a searchable grid. /itemsize or Mod Menu.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "icon": "assets/itemsize/icon.png",
+  "entrypoints": { "client": ["dev.itemsize.ItemSizeClient"], "modmenu": ["dev.itemsize.ItemSizeModMenu"] },
+  "mixins": ["itemsize.mixins.json"],
+  "depends": { "minecraft": "~1.21.11", "fabricloader": ">=0.18.0", "fabric-api": "*", "java": ">=21" },
+  "suggests": { "modmenu": "*" }
+}
