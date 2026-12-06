@@ -1,6 +1,7 @@
 package dev.itemsize.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.itemsize.ItemSizeConfig;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -24,11 +25,18 @@ public class ItemInHandRendererMixin {
         pose.pushPose();
         ItemSizeConfig cfg = ItemSizeConfig.INSTANCE;
         if (!cfg.enabled || stack.isEmpty()) return;
-        float s = cfg.scaleFor(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-        if (s == 1f) return;
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        ItemSizeConfig.T t = cfg.t(id, hand == InteractionHand.OFF_HAND, false);
+        float s = (t != null && t.scale >= 0 ? t.scale : cfg.globalPercent) / 100f;
         boolean right = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
         float side = right ? 1f : -1f;
+        if (t != null) pose.translate(t.x * side, t.y, t.z);
         pose.translate(side * 0.56f, -0.52f, -0.72f);
+        if (t != null) {
+            pose.mulPose(Axis.XP.rotationDegrees(t.rotX));
+            pose.mulPose(Axis.YP.rotationDegrees(t.rotY * side));
+            pose.mulPose(Axis.ZP.rotationDegrees(t.rotZ * side));
+        }
         pose.scale(s, s, s);
         pose.translate(-side * 0.56f, 0.52f, 0.72f);
     }
