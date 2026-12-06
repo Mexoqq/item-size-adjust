@@ -36,7 +36,7 @@ public class ItemSizeScreen extends Screen {
     private static String id(Item i) { return BuiltInRegistries.ITEM.getKey(i).toString(); }
 
     private class SizeSlider extends AbstractSliderButton {
-        SizeSlider(int x, int y, int w) { super(x, y, w, 20, Component.empty(), pctToValue(current())); updateMessage(); }
+        SizeSlider(int x, int y, int w, int startPct) { super(x, y, w, 20, Component.empty(), pctToValue(startPct)); updateMessage(); }
         int current() {
             ItemSizeConfig c = ItemSizeConfig.INSTANCE;
             return selected == null ? c.globalPercent : c.items.getOrDefault(id(selected), c.globalPercent);
@@ -45,7 +45,7 @@ public class ItemSizeScreen extends Screen {
             setMessage(Component.literal((selected == null ? "All items" : selected.getName().getString()) + ": " + Math.round(valueToPct(this.value)) + "%"));
         }
         @Override protected void applyValue() {
-            int p = Math.round(valueToPct(this.value));
+            int p = (int) Math.round(valueToPct(this.value));
             if (selected == null) ItemSizeConfig.INSTANCE.globalPercent = p;
             else ItemSizeConfig.INSTANCE.items.put(id(selected), p);
         }
@@ -71,7 +71,7 @@ public class ItemSizeScreen extends Screen {
         gx = cx - cols * CELL / 2; gy = top + 54;
 
         int by = gy + rows * CELL + 8;
-        slider = addRenderableWidget(new SizeSlider(cx - 160, by, 320));
+        slider = addRenderableWidget(new SizeSlider(cx - 160, by, 320, ItemSizeConfig.INSTANCE.globalPercent));
         addRenderableWidget(Button.builder(Component.literal("Reset this item"), b -> {
             if (selected != null) ItemSizeConfig.INSTANCE.items.remove(id(selected)); slider.sync(); })
             .bounds(cx - 160, by + 24, 105, 20).build());
